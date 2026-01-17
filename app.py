@@ -37,6 +37,22 @@ def pull():
 
     return jsonify(cmd)
 
+@app.route("/trigger", methods=["GET"])
+def trigger():
+    """Simple GET endpoint for browser/phone testing"""
+    device_id = request.args.get("device_id")
+    value = request.args.get("value")
+
+    if not device_id or value is None:
+        return jsonify(error="device_id and value required"), 400
+
+    COMMANDS[device_id] = {
+        "value": value,
+        "time": datetime.now().isoformat()
+    }
+
+    return jsonify(status="TRIGGERED", device=device_id, value=value)
+
 @app.route("/")
 def home():
     return "Render Broker Running"
@@ -44,3 +60,7 @@ def home():
 @app.route("/health")
 def health():
     return "OK"
+
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)
